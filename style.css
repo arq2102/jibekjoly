@@ -144,6 +144,7 @@ header { view-transition-name: top; }
 }
 
 .page-head .photo { max-width: 640px; }
+img.photo { display: block; width: 100%; height: auto; padding: 0; object-fit: cover; }
 
 /* curtain on the right; the page keeps clear of its strip */
 :root { --curtain: clamp(208px, calc((100vw - 880px) * 1.5 - 8px), 412px); }

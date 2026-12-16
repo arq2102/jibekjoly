@@ -95,7 +95,8 @@ const T = {
   addr: ["Сарыкемер, Жамбылская область. Плюс-код 2GRM+2F.", "Сарыкемер, Жамбыл облысы. Плюс-код 2GRM+2F.", "Sarykemer, Zhambyl Region. Plus code 2GRM+2F.", "江布尔州萨雷克梅尔。Plus Code：2GRM+2F。"],
 
   ph_facade: ["Фото: фасад и вывеска", "Фото: ғимарат пен маңдайша", "Photo: the building and sign", "照片：门面与招牌"],
-  ph_hall: ["Фото: зал", "Фото: зал", "Photo: dining hall", "照片：大厅"],
+  alt_hall: ["Зал кафе", "Дәмхана залы", "Cafe dining hall", "餐厅大厅"],
+  alt_bar: ["Бар с напитками", "Сусындар бары", "Drinks bar", "饮品吧台"],
   ph_fish: ["Фото: жареная рыба", "Фото: қуырылған балық", "Photo: fried fish", "照片：炸鱼"],
   ph_table: ["Фото: банкетный стол", "Фото: банкет дастарханы", "Photo: banquet table", "照片：宴会餐桌"],
   ph_room: ["Фото: номер", "Фото: нөмір", "Photo: a room", "照片：客房"],
@@ -155,6 +156,7 @@ function buildFrame() {
 function applyLanguage() {
   document.documentElement.lang = lang === "kz" ? "kk" : lang;
   $$("[data-i]").forEach(el => el.textContent = t(el.dataset.i));
+  $$("[data-alt]").forEach(el => el.alt = t(el.dataset.alt));
   $$("[data-page]").forEach(a => {
     const [file, query] = a.dataset.page.split("?");
     a.href = `${file}?${query ? query + "&" : ""}lang=${lang}`;
