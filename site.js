@@ -313,11 +313,18 @@ float amp(float y) { return (W - lead(y)) / foldCount() * 0.3; }
 float surface(float x, float y) {
   float L = lead(y);
   float u = (x - L) / max(W - L, 1.0);
-  float uu = u + 0.034 * sin(y * 0.0047 + u * 7.0) + 0.016 * sin(y * 0.013 - u * 13.0)
-               + 0.03 * (noise(vec2(u * 5.0, y * 0.006)) - 0.5);
-  float a = 6.28318 * foldCount() * uu;
-  float h = sin(a) + 0.2 * sin(a * 2.03 + 1.3 + 2.0 * sin(y * 0.0031)) + 0.05 * sin(a * 3.7 - y * 0.0023);
-  return h * amp(y);
+  float uu = u + 0.05 * sin(y * 0.0047 + u * 7.0) + 0.025 * sin(y * 0.013 - u * 13.0)
+               + 0.05 * (noise(vec2(u * 4.0, y * 0.005)) - 0.5);
+  // у карниза ткань собрана в складки по кольцам, ниже складки расходятся и становятся свободными
+  float rings = floor(foldCount()) + 1.0, gap = (W - PAD - 6.0) / rings;
+  float p = mix((x - PAD - 6.0) / gap - 0.5, foldCount() * uu - 0.25, smoothstep(8.0, 140.0, y));
+  float idx = floor(p + 0.5);
+  float c = 0.5 + 0.5 * cos(6.28318 * p);
+  float h = pow(c, 0.62);                                              // гребень круглый, ложбина острая, как у драпировки
+  h *= 0.7 + 0.6 * noise(vec2(idx * 2.7 + 0.3, y * 0.0042 + idx * 1.9)); // каждая складка своей глубины
+  h += 0.1 * c * sin(6.28318 * p * 2.03 + 1.3 + 2.0 * sin(y * 0.0031));
+  h += 0.02 * (noise(vec2(x * 0.12, y * 0.02)) - 0.5);                 // мелкая сминаемость ткани
+  return h * amp(y) * 2.2;
 }
 float segment(vec2 p, vec2 a, vec2 b) {
   vec2 pa = p - a, ba = b - a;
@@ -357,18 +364,24 @@ void main() {
   float h = surface(X, fy), A = max(amp(fy), 0.5);
   float hx = (surface(X + 0.7, fy) - surface(X - 0.7, fy)) / 1.4;
   float hy = (surface(X, fy + 1.0) - surface(X, fy - 1.0)) / 2.0;
-  vec3 n = normalize(vec3(-hx * 0.75, -hy * 0.6, 1.0));
-  float diff = clamp(dot(n, light) * 0.62 + 0.38, 0.0, 1.0);
-  float rim = pow(clamp(1.0 - n.z, 0.0, 1.0), 1.4);
-  float gloss = pow(clamp(dot(reflect(-light, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 7.0);
-  float ao = smoothstep(-1.4, 1.0, h / A);
-  float tone = diff * (0.45 + 0.55 * ao);
-  vec3 cloth = mix(vec3(0.0, 0.012, 0.09), vec3(0.01, 0.09, 0.47), smoothstep(0.02, 0.55, tone));
-  cloth = mix(cloth, vec3(0.09, 0.25, 0.86), smoothstep(0.5, 1.0, tone));
-  cloth += vec3(0.16, 0.3, 0.8) * rim * diff * 0.45;                       // ворсистый отблеск бархата
-  cloth += vec3(0.25, 0.4, 0.95) * gloss * ao * 0.22;
-  float pile = noise(vec2(x * 0.9, y * 0.04)) * 0.6 + hash(floor(vec2(x, y) * ratio)) * 0.4;
+  vec3 n = normalize(vec3(-hx * 1.0, -hy * 0.6, 1.0));
+  float diff = clamp(dot(n, light) * 0.9 + 0.45, 0.0, 1.0);
+  float hn = clamp(h / (A * 2.2), 0.0, 1.0);                               // 0 в ложбине, 1 на гребне
+  float occ = mix(0.2, 1.0, smoothstep(0.0, 0.6, hn));                     // тень в ложбинах
+  float graze = pow(clamp(1.0 - n.z, 0.0, 1.0), 1.8);
+  float toLight = clamp(dot(normalize(n.xy + 0.0001), normalize(light.xy)), 0.0, 1.0);
+  float sheen = graze * (0.3 + 0.7 * toLight);                             // бархат светлее на боках складок
+  float gloss = pow(clamp(dot(reflect(-light, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 12.0);
+  float tone = diff * occ;
+  vec3 cloth = mix(vec3(0.0, 0.004, 0.035), vec3(0.0, 0.07, 0.30), smoothstep(0.0, 0.45, tone));
+  cloth = mix(cloth, vec3(0.0, 0.2, 0.54), smoothstep(0.3, 0.75, tone));
+  cloth = mix(cloth, vec3(0.16, 0.38, 0.86), smoothstep(0.8, 1.0, tone) * 0.5);    // свет на гребне складки
+  cloth += vec3(0.1, 0.28, 0.75) * sheen * occ * 0.5;
+  cloth += vec3(0.45, 0.6, 1.0) * gloss * occ * 0.1;
+  float pile = noise(vec2(x * 0.6, y * 0.03)) * 0.65 + hash(floor(vec2(x, y) * ratio)) * 0.35;
   cloth *= 0.9 + 0.2 * pile;
+  cloth *= 0.96 + 0.08 * noise(vec2(x * 0.5, y * 0.01));                   // ворс лежит чуть полосами
+  cloth *= 1.0 - 0.22 * smoothstep(0.3, 1.0, y / H);                       // внизу свет слабее
   cloth *= mix(0.3, 1.0, smoothstep(16.0, 90.0, y));                       // тень под карнизом
   cloth *= 1.0 - 0.5 * exp(-sq((y - wy) / 40.0));                    // перетянуто подхватом
   cloth *= mix(0.5, 1.0, smoothstep(0.0, 4.0, e));                         // толщина кромки
