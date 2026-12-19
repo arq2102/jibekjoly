@@ -82,11 +82,10 @@ section + section { border-top: 1px solid var(--line); }
 .btn.ghost { background: transparent; color: var(--ivory); border-color: var(--gold); }
 .btn.ghost:hover { background: rgba(194, 163, 99, .16); }
 
-/* the Banquets band: the same navy satin as the "Fried fish" photo block and the other panels */
+/* the Banquets band: the same flat dark colour as the "Fried fish" card */
 .band { padding: 52px 0; color: var(--ivory); border: 0 !important;
-  background: linear-gradient(125deg, #060a12 25%, #0f203a 45%, #264873 52%, #0c1a30 62%, #060a12 82%);
-  box-shadow: inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line); }
-.band .lead { color: #d6dce8; }
+  background: var(--velvet-2); border-top: 3px solid var(--gold) !important; box-shadow: none; }
+.band .lead { color: var(--muted); }
 .band .btn { background: var(--velvet); border-color: var(--gold); color: #fff; }
 .band .btn:hover { background: #1a2230; }
 
