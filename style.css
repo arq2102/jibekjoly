@@ -151,22 +151,24 @@ img.photo.natural { aspect-ratio: auto; }
 img.photo { display: block; width: 100%; height: auto; padding: 0; object-fit: cover; }
 
 /* background: deep navy velvet with faint vertical folds, like the curtains in the reference picture */
-/* two night photos sunk into the navy: the first scrolls away with the top of the page
-   and fades into the second, which stays fixed behind the rest */
-body::before { content: ""; position: fixed; inset: 0; z-index: -1;
-  background:
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0, rgba(60, 98, 155, .07) 70px, rgba(0, 0, 0, 0) 150px, rgba(0, 0, 0, .18) 215px, rgba(0, 0, 0, 0) 290px),
-    linear-gradient(rgba(8, 16, 33, .80), rgba(7, 13, 26, .85)),
-    url("img/fon2.jpg") 54% 50% / cover no-repeat,
-    #080f1f; }
-body::after { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 130vh; z-index: -1; pointer-events: none;
+/* two night photos sunk into the navy: the first belongs to the upper half of the page,
+   the second to the lower half. Both stay still; only the soft seam between them moves.
+   site.js keeps --split at the middle of the page, measured from the top of the window. */
+body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body::before {
   background:
     repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0, rgba(60, 98, 155, .07) 70px, rgba(0, 0, 0, 0) 150px, rgba(0, 0, 0, .18) 215px, rgba(0, 0, 0, 0) 290px),
     linear-gradient(rgba(8, 16, 33, .80), rgba(7, 13, 26, .85)),
     url("img/fon.jpg") 38% 50% / cover no-repeat,
+    #080f1f; }
+body::after {
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0, rgba(60, 98, 155, .07) 70px, rgba(0, 0, 0, 0) 150px, rgba(0, 0, 0, .18) 215px, rgba(0, 0, 0, 0) 290px),
+    linear-gradient(rgba(8, 16, 33, .80), rgba(7, 13, 26, .85)),
+    url("img/fon2.jpg") 54% 50% / cover no-repeat,
     #080f1f;
-  -webkit-mask-image: linear-gradient(#000 70%, transparent);
-  mask-image: linear-gradient(#000 70%, transparent); }
+  -webkit-mask-image: linear-gradient(transparent calc(var(--split, 100vh) - 35vh), #000 calc(var(--split, 100vh) + 35vh));
+  mask-image: linear-gradient(transparent calc(var(--split, 100vh) - 35vh), #000 calc(var(--split, 100vh) + 35vh)); }
 
 /* на узком окне меню чуть плотнее, чтобы тексту хватало места */
 @media (min-width: 600px) and (max-width: 899px) {

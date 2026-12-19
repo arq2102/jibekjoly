@@ -311,3 +311,13 @@ $$("[data-lang]").forEach(b => b.addEventListener("click", () => setLanguage(b.d
 applyLanguage();
 setUpRail();
 setUpBooking();
+
+// the seam between the two background photos sits at the middle of the page
+function placeSplit() {
+  const half = document.documentElement.scrollHeight / 2;
+  document.body.style.setProperty("--split", (half - window.scrollY) + "px");
+}
+addEventListener("scroll", placeSplit, { passive: true });
+addEventListener("resize", placeSplit);
+new ResizeObserver(placeSplit).observe(document.body);
+placeSplit();
