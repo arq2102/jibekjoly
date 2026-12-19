@@ -286,23 +286,6 @@ function setUpRail() {
   });
 }
 
-// Штора справа: настоящая фотография (вырезка из снимка), стоит неподвижно у правого края окна.
-function placeCurtain() {
-  const curtain = new Image();
-  curtain.className = "curtain";
-  curtain.alt = "";
-  curtain.setAttribute("aria-hidden", "true");
-  curtain.src = "img/shtora.webp";
-  const fit = () => {   // штора начинается под шапкой и заканчивается над нижними кнопками
-    document.documentElement.style.setProperty("--head", $("header").offsetHeight + "px");
-    document.documentElement.style.setProperty("--quick", $(".quick").offsetHeight + "px");
-  };
-  fit();
-  addEventListener("resize", fit);
-  new ResizeObserver(fit).observe($("header"));
-  document.body.append(curtain);
-}
-
 function setLanguage(code) {
   lang = code;
   try { localStorage.setItem("jj.lang", code); } catch (e) {}
@@ -320,5 +303,4 @@ $$("[data-route]").forEach(a => { a.href = ROUTE; a.target = "_blank"; a.rel = "
 $$("[data-lang]").forEach(b => b.addEventListener("click", () => setLanguage(b.dataset.lang)));
 applyLanguage();
 setUpRail();
-placeCurtain();
 setUpBooking();

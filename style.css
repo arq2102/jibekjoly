@@ -145,13 +145,10 @@ header { view-transition-name: top; }
 .page-head .photo { max-width: 640px; }
 img.photo { display: block; width: 100%; height: auto; padding: 0; object-fit: cover; }
 
-/* curtain on the right: a still photo that does not move; the page keeps clear of its strip */
-:root { --curtain: clamp(208px, calc((100vw - 880px) * .6), 250px); --head: 47px; --quick: 60px; }
-.curtain { position: fixed; z-index: 5; right: 0; top: var(--head); height: calc(100vh - var(--head) - var(--quick)); width: min(var(--curtain), calc((100vh - var(--head) - var(--quick)) * .33)); object-fit: cover; object-position: right top; pointer-events: none; }
-main, footer { margin-right: var(--curtain); }
-@media (max-width: 599px) { :root { --curtain: 44px; } }
+/* background: the photo of the blue velvet room, darkened so the text stays readable */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgba(0, 0, 0, .52), rgba(0, 0, 0, .74)), url(img/fon.jpg) center 18% / cover no-repeat; }
 
-/* на узком окне меню чуть плотнее, чтобы шторе и тексту хватало места */
+/* на узком окне меню чуть плотнее, чтобы тексту хватало места */
 @media (min-width: 600px) and (max-width: 899px) {
   .rail { left: 6px; width: 150px; }
   main, footer { margin-left: 162px; }
