@@ -149,7 +149,7 @@ header { view-transition-name: top; }
 .page-head .photo { max-width: 640px; }
 img.photo.natural { aspect-ratio: auto; }
 /* photos on the home page: narrower than the cards, centred under them, with air between */
-.grid.shots { gap: 56px; }
+.grid.shots { gap: 112px; }
 .shots > .photo { width: min(440px, 82%); justify-self: center; }
 img.photo { display: block; width: 100%; height: auto; padding: 0; object-fit: cover; }
 
