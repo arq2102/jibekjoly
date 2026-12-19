@@ -290,8 +290,10 @@ function setUpRail() {
 // поэтому выглядят объёмно. Штора прокручивается вместе с сайтом и тяжело покачивается.
 const CURTAIN_SHADER = `
 precision highp float;
-uniform float W, H, ratio;
+uniform float W, H, ratio, usePhoto;
+uniform sampler2D photo;                       // кусочек фото настоящей шторы (img/shtora.jpg): берём из него складки и свет
 const float PAD = 33.0;
+const vec4 CROP = vec4(1.5 / 145.0, 1.5 / 219.0, 143.5 / 145.0, 217.5 / 219.0);   // кусок фото 145 на 219 px, только ткань, без краёв
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
 float noise(vec2 p) {
@@ -378,6 +380,20 @@ void main() {
   cloth = mix(cloth, vec3(0.16, 0.38, 0.86), smoothstep(0.8, 1.0, tone) * 0.5);    // свет на гребне складки
   cloth += vec3(0.1, 0.28, 0.75) * sheen * occ * 0.5;
   cloth += vec3(0.45, 0.6, 1.0) * gloss * occ * 0.1;
+  if (usePhoto > 0.5) {
+    // настоящая ткань: свет и тень берём с фото, цвет остаётся нашим кобальтовым
+    float across = clamp((X - L) / max(W - L, 1.0), 0.0, 1.0);
+    across += 0.05 * sin(y * 0.0047 + across * 7.0) + 0.025 * sin(y * 0.013 - across * 13.0) + 0.05 * (noise(vec2(across * 4.0, y * 0.005)) - 0.5);
+    float along = abs(fract(y / 900.0) * 2.0 - 1.0);   // фото повторяется зеркально
+    float px = clamp(1.0 - across + 0.16 * (noise(vec2(y * 0.0013, 3.1)) - 0.5), 0.0, 1.0);   // плавный сдвиг, шва не видно
+    float py = clamp(along + 0.04 * (noise(vec2(x * 0.02, y * 0.004)) - 0.5), 0.0, 1.0);
+    vec3 real = texture2D(photo, vec2(mix(CROP.x, CROP.z, px), mix(CROP.y, CROP.w, py))).rgb;
+    float t = clamp(pow(dot(real, vec3(0.3, 0.59, 0.11)) * 6.5, 0.72), 0.0, 1.0);
+    cloth = mix(vec3(0.0, 0.004, 0.035), vec3(0.0, 0.07, 0.30), smoothstep(0.0, 0.4, t));
+    cloth = mix(cloth, vec3(0.0, 0.2, 0.54), smoothstep(0.3, 0.8, t));
+    cloth = mix(cloth, vec3(0.16, 0.38, 0.86), smoothstep(0.75, 1.0, t) * 0.5);
+    diff = t;
+  }
   float pile = noise(vec2(x * 0.6, y * 0.03)) * 0.65 + hash(floor(vec2(x, y) * ratio)) * 0.35;
   cloth *= 0.9 + 0.2 * pile;
   cloth *= 0.96 + 0.08 * noise(vec2(x * 0.5, y * 0.01));                   // ворс лежит чуть полосами
@@ -513,6 +529,22 @@ function setUpCurtain() {
   paint.enableVertexAttribArray(corner);
   paint.vertexAttribPointer(corner, 2, paint.FLOAT, false, 0, 0);
 
+  // фото настоящей шторы: пока оно грузится или если не откроется, рисуется бархат из шейдера
+  const photoAt = paint.getUniformLocation(velvet, "photo"), usePhotoAt = paint.getUniformLocation(velvet, "usePhoto");
+  let photoReady = false;
+  const photo = new Image();
+  photo.onload = () => {
+    paint.activeTexture(paint.TEXTURE1);
+    paint.bindTexture(paint.TEXTURE_2D, paint.createTexture());
+    [paint.TEXTURE_WRAP_S, paint.TEXTURE_WRAP_T].forEach(key => paint.texParameteri(paint.TEXTURE_2D, key, paint.CLAMP_TO_EDGE));
+    [paint.TEXTURE_MIN_FILTER, paint.TEXTURE_MAG_FILTER].forEach(key => paint.texParameteri(paint.TEXTURE_2D, key, paint.LINEAR));
+    paint.texImage2D(paint.TEXTURE_2D, 0, paint.RGBA, paint.RGBA, paint.UNSIGNED_BYTE, photo);
+    paint.uniform1i(photoAt, 1);
+    photoReady = true;
+    if (W) { paintVelvet(); drawAll(); }
+  };
+  photo.src = "img/shtora.jpg";
+
   // вторая каждый кадр натягивает эту картинку на колышущуюся сетку
   const warp = program(gl, WARP_VERTEX, WARP_FRAGMENT);
   const sizeAt = gl.getUniformLocation(warp, "size");
@@ -570,6 +602,14 @@ function setUpCurtain() {
     gl.drawElements(gl.TRIANGLES, (final - first) * COLUMNS * 6, gl.UNSIGNED_SHORT, first * COLUMNS * 12);
   }
 
+  // Рисуем бархат один раз и отдаём картинку сетке.
+  function paintVelvet() {
+    paint.viewport(0, 0, painter.width, painter.height);
+    [["W", W], ["H", H], ["ratio", ratio], ["usePhoto", photoReady ? 1 : 0]].forEach(([name, value]) => paint.uniform1f(paint.getUniformLocation(velvet, name), value));
+    paint.drawArrays(paint.TRIANGLES, 0, 3);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, painter);
+  }
+
   // Штора тянется от шапки до самого конца страницы.
   function size() {
     const head = $("header").offsetHeight;
@@ -584,10 +624,7 @@ function setUpCurtain() {
     ratio = Math.min(devicePixelRatio || 1, 2, longest / height);
     painter.width = canvas.width = Math.round(width * ratio);
     painter.height = canvas.height = Math.round(height * ratio);
-    paint.viewport(0, 0, painter.width, painter.height);
-    [["W", width], ["H", height], ["ratio", ratio]].forEach(([name, value]) => paint.uniform1f(paint.getUniformLocation(velvet, name), value));
-    paint.drawArrays(paint.TRIANGLES, 0, 3);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, painter);
+    paintVelvet();
 
     rows = Math.ceil(height / GAP) + 1;
     u = new Float32Array(rows);
