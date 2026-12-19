@@ -145,9 +145,9 @@ header { view-transition-name: top; }
 .page-head .photo { max-width: 640px; }
 img.photo { display: block; width: 100%; height: auto; padding: 0; object-fit: cover; }
 
-/* curtain on the right; the page keeps clear of its strip */
-:root { --curtain: clamp(208px, calc((100vw - 880px) * 1.5 - 8px), 412px); }
-.curtain { position: absolute; z-index: 5; right: 0; width: calc(var(--curtain) + 18px); pointer-events: none; }
+/* curtain on the right: a still photo that does not move; the page keeps clear of its strip */
+:root { --curtain: clamp(208px, calc((100vw - 880px) * .6), 250px); --head: 47px; --quick: 60px; }
+.curtain { position: fixed; z-index: 5; right: 0; top: var(--head); height: calc(100vh - var(--head) - var(--quick)); width: min(var(--curtain), calc((100vh - var(--head) - var(--quick)) * .33)); object-fit: cover; object-position: right top; pointer-events: none; }
 main, footer { margin-right: var(--curtain); }
 @media (max-width: 599px) { :root { --curtain: 44px; } }
 
