@@ -147,6 +147,7 @@ header { view-transition-name: top; }
 }
 
 .page-head .photo { max-width: 640px; }
+img.photo.natural { aspect-ratio: auto; }
 img.photo { display: block; width: 100%; height: auto; padding: 0; object-fit: cover; }
 
 /* background: deep navy velvet with faint vertical folds, like the curtains in the reference picture */
