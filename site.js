@@ -323,32 +323,64 @@ addEventListener("resize", placeSplit);
 new ResizeObserver(placeSplit).observe(document.body);
 placeSplit();
 
-// a shooting star crosses the night sky of the background photo, behind the text and buttons
-function setUpStar() {
+// shooting stars cross the night sky of the background photo, behind the text and buttons
+function setUpStars() {
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const star = document.createElement("div");
-  star.className = "star";
-  star.setAttribute("aria-hidden", "true");
-  document.body.append(star);
   const between = (a, b) => a + Math.random() * (b - a);
+  // [from x, to x, from y, to y] as ranges: x in window widths, y in window heights below the header.
+  // Every path ends above the roofs in both photos.
+  const paths = [
+    [[.72, .95], [.22, .34], [.01, .03], [.12, .17]],  // long, from the right to the left
+    [[.22, .30], [.52, .62], [.01, .03], [.08, .13]],  // from the left to the right
+    [[.50, .60], [.38, .44], [.00, .01], [.11, .14]],  // steep, down to the left
+    [[.32, .40], [.46, .54], [.00, .01], [.11, .14]],  // steep, down to the right
+    [[.90, .97], [.66, .74], [.01, .02], [.04, .06]],  // low and flat from the far right
+    [[.62, .70], [.84, .92], [.00, .01], [.04, .05]]   // short, to the far right
+  ];
+  // tail length, thickness, brightness, colour of the glow
+  const looks = [
+    { tail: [190, 250], thick: 2.6, light: 1, glow: "150, 190, 255" },    // big and bright
+    { tail: [110, 160], thick: 1.8, light: .8, glow: "200, 220, 255" },   // ordinary
+    { tail: [50, 80], thick: 1.6, light: .9, glow: "255, 214, 150" },     // short, warm
+    { tail: [70, 120], thick: 1, light: .5, glow: "170, 200, 255" }       // thin and faint
+  ];
+  // a random item, never the same one twice in a row
+  const picker = list => {
+    let last = -1;
+    return () => {
+      let i = Math.floor(Math.random() * (list.length - (last < 0 ? 0 : 1)));
+      if (last >= 0 && i >= last) i++;
+      return list[last = i];
+    };
+  };
+  const nextPath = picker(paths), nextLook = picker(looks);
 
   function fly() {
-    if (!calm.matches && !document.hidden) {
-      // from the upper right down to the left, above the roofs in both photos
-      const w = innerWidth, h = innerHeight, sky = document.querySelector("header").offsetHeight;
-      const x1 = w * between(.72, .95), y1 = sky + h * between(.01, .03);
-      const x2 = w * between(.2, .32), y2 = sky + h * between(.12, .18);
-      const turn = Math.atan2(y2 - y1, x2 - x1);
-      const at = part => `translate(${x1 + (x2 - x1) * part}px, ${y1 + (y2 - y1) * part}px) rotate(${turn}rad)`;
-      star.animate([
-        { transform: at(0) + " scaleX(.2)", opacity: 0 },
-        { transform: at(.15) + " scaleX(1)", opacity: 1, offset: .15 },
-        { transform: at(.7) + " scaleX(1)", opacity: 1, offset: .7 },
-        { transform: at(1) + " scaleX(.5)", opacity: 0 }
-      ], { duration: between(1500, 2100), easing: "linear" });
-    }
-    setTimeout(fly, between(6000, 11000));
+    if (calm.matches || document.hidden) return;
+    const path = nextPath(), look = nextLook();
+    const w = innerWidth, h = innerHeight, sky = document.querySelector("header").offsetHeight;
+    const x1 = w * between(...path[0]), x2 = w * between(...path[1]);
+    const y1 = sky + h * between(...path[2]), y2 = sky + h * between(...path[3]);
+    const turn = Math.atan2(y2 - y1, x2 - x1), way = Math.hypot(x2 - x1, y2 - y1);
+    const tail = Math.min(between(...look.tail) * (w < 600 ? .6 : 1), way * .8);
+    const star = document.createElement("div");
+    star.className = "star";
+    star.setAttribute("aria-hidden", "true");
+    star.style.cssText = `--tail:${tail}px;--thick:${look.thick}px;--glow:${look.glow}`;
+    document.body.append(star);
+    const at = part => `translate(${x1 + (x2 - x1) * part}px, ${y1 + (y2 - y1) * part}px) rotate(${turn}rad)`;
+    star.animate([
+      { transform: at(0) + " scaleX(.2)", opacity: 0 },
+      { transform: at(.2) + " scaleX(1)", opacity: look.light, offset: .2 },
+      { transform: at(.7) + " scaleX(1)", opacity: look.light, offset: .7 },
+      { transform: at(1) + " scaleX(.5)", opacity: 0 }
+    ], { duration: 700 + way * between(1, 1.6) }).onfinish = () => star.remove();
   }
-  setTimeout(fly, 1500);
+  function next() {
+    fly();
+    if (Math.random() < .3) setTimeout(fly, between(400, 1200));  // sometimes a second one follows
+    setTimeout(next, between(4000, 8000));
+  }
+  setTimeout(next, 1500);
 }
-setUpStar();
+setUpStars();
