@@ -38,7 +38,7 @@ const T = {
   fact_rooms: ["номеров в гостинице", "қонақүй нөмірі", "hotel rooms", "间客房"],
   fact_cuisines: ["кухни: казахская, узбекская, уйгурская", "асхана: қазақ, өзбек, ұйғыр", "cuisines: Kazakh, Uzbek, Uyghur", "种风味：哈萨克、乌兹别克、维吾尔"],
   fact_parking: ["парковка для фур и легковых машин", "жүк және жеңіл көліктерге тұрақ", "parking for trucks and cars", "大货车和小车停车场"],
-  trucks: ["Фуры", "Фура", "Trucks", "货车"],
+  trucks: ["Фуры", "Фуралар", "Trucks", "货车"],
 
   fish_title: ["Жареная рыба", "Қуырылған балық", "Fried fish", "炸鱼"],
   fish_text: ["Наша гордость. Ради неё стоит свернуть с дороги.", "Біздің мақтанышымыз. Ол үшін жолдан бұрылуға тұрарлық.", "Our pride. Worth pulling over for.", "本店招牌，值得专程停车品尝。"],
@@ -94,21 +94,15 @@ const T = {
   addr_title: ["Где мы", "Мекенжайымыз", "Where we are", "地址"],
   addr: ["Сарыкемер, Жамбылская область. Плюс-код 2GRM+2F.", "Сарыкемер, Жамбыл облысы. Плюс-код 2GRM+2F.", "Sarykemer, Zhambyl Region. Plus code 2GRM+2F.", "江布尔州萨雷克梅尔。Plus Code：2GRM+2F。"],
 
-  ph_facade: ["Фото: фасад и вывеска", "Фото: ғимарат пен маңдайша", "Photo: the building and sign", "照片：门面与招牌"],
   alt_hall: ["Зал кафе", "Дәмхана залы", "Cafe dining hall", "餐厅大厅"],
   alt_bar: ["Бар с напитками", "Сусындар бары", "Drinks bar", "饮品吧台"],
-  alt_facade: ["Кафе и гостиница «Жібек Жолы», вид снаружи", "«Жібек Жолы» дәмханасы мен қонақ үйі, сырт көрінісі", "Jibek Zholy cafe and hotel, outside view", "“丝路”餐厅与旅馆外观"],
+  alt_facade: ["Кафе и гостиница «Жібек Жолы», вид снаружи", "«Жібек Жолы» дәмханасы мен қонақүйі, сырт көрінісі", "Jibek Joly cafe and hotel, outside view", "Жібек Жолы 餐厅与旅馆外观"],
   alt_fish: ["Жареная рыба", "Қуырылған балық", "Fried fish", "炸鱼"],
   alt_terrace: ["Терраса кафе", "Дәмхана террасасы", "Cafe terrace", "餐厅露台"],
   alt_dishes: ["Блюда нашей кухни", "Біздің асханың тағамдары", "Dishes from our kitchen", "本店菜品"],
   alt_fruit: ["Фруктовые тарелки", "Жеміс табақтары", "Fruit platters", "水果拼盘"],
   alt_yard: ["Двор перед кафе", "Дәмхана алдындағы аула", "The yard in front of the cafe", "餐厅前的院子"],
-  alt_table: ["Закуски и нарезки для банкета", "Банкетке арналған тағамдар", "Starters and platters for banquets", "宴会冷盘"],
-  ph_fish: ["Фото: жареная рыба", "Фото: қуырылған балық", "Photo: fried fish", "照片：炸鱼"],
-  ph_table: ["Фото: банкетный стол", "Фото: банкет дастарханы", "Photo: banquet table", "照片：宴会餐桌"],
-  ph_room: ["Фото: номер", "Фото: нөмір", "Photo: a room", "照片：客房"],
-  ph_bath: ["Фото: санузел и душ", "Фото: душ бөлмесі", "Photo: bathroom and shower", "照片：卫浴"],
-  ph_park: ["Фото: парковка", "Фото: көлік тұрағы", "Photo: parking", "照片：停车场"]
+  alt_table: ["Закуски и нарезки для банкета", "Банкетке арналған тағамдар", "Starters and platters for banquets", "宴会冷盘"]
 };
 
 const PAGES = [
@@ -189,6 +183,9 @@ function setUpBooking() {
     $("#timeField").hidden = room;
     $("#nightsField").hidden = !room;
     form.nights.required = room;
+    // Скрытое поле с неверным числом молча блокировало бы отправку формы.
+    form.nights.disabled = !room;
+    form.time.disabled = room;
     $("#dateLabel").dataset.i = room ? "f_checkin" : "f_date";
     $("#dateLabel").textContent = t($("#dateLabel").dataset.i);
   }
@@ -291,6 +288,10 @@ function setUpRail() {
     const open = rail.classList.toggle("open");
     toggle.setAttribute("aria-expanded", open);
   });
+  // Открытое меню на телефоне закрывается касанием мимо него или клавишей Esc.
+  const close = () => { rail.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); };
+  document.addEventListener("click", event => { if (!rail.contains(event.target) && !toggle.contains(event.target)) close(); });
+  document.addEventListener("keydown", event => { if (event.key === "Escape") close(); });
 }
 
 function setLanguage(code) {

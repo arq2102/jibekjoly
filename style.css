@@ -1,15 +1,9 @@
 :root {
   --velvet: #090d14;
   --velvet-2: #10161f;
-  --door: #0c1015;          /* graphite door frames behind the curtains */
-  --glass: #d5d3cf;         /* frosted glass of the doors */
-  --glass-light: #e9e7e3;
-  --navy: #1f3556;
   --gold: #c2a363;
   --gold-soft: #e3d0a0;
   --cobalt: #a88b4f;
-  /* velvet: broad soft highlights running across deep navy folds */
-  --satin: linear-gradient(112deg, #060d1c 0%, #132844 16%, #2a4670 28%, #12233f 40%, #070e1d 54%, #17304f 68%, #35557f 78%, #112240 89%, #060c19 100%);
   --satin-btn: linear-gradient(112deg, #0a1630 0%, #1a3358 30%, #30507d 48%, #1a3358 66%, #0a1630 100%);
   --ivory: #f4f1ea;
   --muted: #b6bdcc;
@@ -18,7 +12,7 @@
   --sans: "Segoe UI", Roboto, "Helvetica Neue", "Microsoft YaHei", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding: 80px 0 96px; }
 body {
   margin: 0;
   color: var(--ivory);
@@ -52,7 +46,8 @@ main, footer { display: block; margin-left: 184px; }
 
 @media (max-width: 599px) {
   main, footer { margin-left: 0; }
-  .rail-toggle { display: inline-block; background: var(--satin-btn); border: 1px solid var(--line); border-radius: 4px; color: #fff; padding: 6px 16px; font: 15px var(--serif); cursor: pointer; }
+  .langs button { min-height: 36px; min-width: 40px; }
+  .rail-toggle { min-height: 36px; display: inline-block; background: var(--satin-btn); border: 1px solid var(--line); border-radius: 4px; color: #fff; padding: 6px 16px; font: 15px var(--serif); cursor: pointer; }
   .rail { left: auto; right: 0; top: 108px; width: 210px; padding: 12px 14px 16px 0; background: var(--velvet-2); border: 1px solid var(--line); border-right: 0; border-radius: 0 0 0 14px; visibility: hidden; opacity: 0; transform: translateY(-10px); transition: opacity .25s, transform .25s, visibility .25s; }
   .rail.open { visibility: visible; opacity: 1; transform: none; }
   .rail a { transform: none; }
@@ -67,7 +62,7 @@ h2 { font-size: clamp(28px, 4.4vw, 40px); }
 h3 { font-size: 23px; }
 .lead { font-size: 20px; color: var(--muted); max-width: 36em; margin: 0 0 26px; }
 
-/* hero with the silk road ribbon */
+/* hero */
 .hero { position: relative; overflow: hidden; padding: 76px 0 24px; }
 .hero .wrap { position: relative; }
 .badge { display: inline-block; background: var(--satin-btn); color: #fff; border-radius: 3px; padding: 3px 12px; font-weight: 600; margin-bottom: 18px; }
@@ -108,6 +103,7 @@ section + section { border-top: 1px solid var(--line); }
 form { max-width: 620px; display: grid; gap: 16px; }
 fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 fieldset legend { margin-bottom: 8px; color: var(--muted); }
+.choice { position: relative; }
 .choice input { position: absolute; opacity: 0; }
 .choice span { display: inline-block; border: 1px solid var(--line); border-radius: 5px; padding: 10px 18px; cursor: pointer; }
 .choice input:checked + span { background: var(--satin-btn); border-color: var(--cobalt); color: #fff; }
@@ -129,7 +125,7 @@ footer { border-top: 1px solid var(--line); padding: 34px 0; color: var(--muted)
 .btn { transition: scale .45s cubic-bezier(.2, .8, .25, 1), border-color .3s; }
 .btn:active, .rail a:active { scale: .97; }
 
-/* WhatsApp: cobalt satin that shimmers into green satin */
+/* WhatsApp: navy satin that shimmers into green satin */
 .btn[data-wa], #send { background: linear-gradient(112deg, #0a1630 0%, #30507d 13%, #00664a 27%, #0f9560 40%, #00724e 50%, #0f9560 61%, #00664a 73%, #1a3358 86%, #08122a 100%); background-size: 210% 100%; border-color: rgba(20, 170, 110, .8); text-shadow: 0 1px 2px rgba(0, 0, 0, .65); animation: shimmer 6s ease-in-out infinite alternate; }
 @keyframes shimmer { from { background-position: 0% 0; } to { background-position: 100% 0; } }
 
@@ -153,25 +149,27 @@ img.photo.natural { aspect-ratio: auto; }
 .shots > .photo { width: min(440px, 82%); justify-self: center; }
 img.photo { display: block; width: 100%; height: auto; padding: 0; object-fit: cover; }
 
-/* background: deep navy velvet with faint vertical folds, like the curtains in the reference picture */
 /* two night photos sunk into the navy: the first belongs to the upper half of the page,
    the second to the lower half. Both stay still; only the soft seam between them moves.
    site.js keeps --split at the middle of the page, measured from the top of the window. */
+/* --split is read only by body::after, so a scroll does not restyle the whole page */
+@property --split { syntax: "<length>"; inherits: false; initial-value: 2000px; }
 body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 body::before {
   background:
     repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0, rgba(60, 98, 155, .07) 70px, rgba(0, 0, 0, 0) 150px, rgba(0, 0, 0, .18) 215px, rgba(0, 0, 0, 0) 290px),
     linear-gradient(rgba(8, 16, 33, .80), rgba(7, 13, 26, .85)),
-    url("img/fon.jpg") 38% 50% / cover no-repeat,
+    url("img/fon.webp") 38% 50% / cover no-repeat,
     #080f1f; }
 body::after {
+  --split: inherit;
   background:
     repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0, rgba(60, 98, 155, .07) 70px, rgba(0, 0, 0, 0) 150px, rgba(0, 0, 0, .18) 215px, rgba(0, 0, 0, 0) 290px),
     linear-gradient(rgba(8, 16, 33, .80), rgba(7, 13, 26, .85)),
-    url("img/fon2.jpg") 54% 50% / cover no-repeat,
+    url("img/fon2.webp") 54% 50% / cover no-repeat,
     #080f1f;
-  -webkit-mask-image: linear-gradient(transparent calc(var(--split, 100vh) - 35vh), #000 calc(var(--split, 100vh) + 35vh));
-  mask-image: linear-gradient(transparent calc(var(--split, 100vh) - 35vh), #000 calc(var(--split, 100vh) + 35vh)); }
+  -webkit-mask-image: linear-gradient(transparent calc(var(--split) - 35vh), #000 calc(var(--split) + 35vh));
+  mask-image: linear-gradient(transparent calc(var(--split) - 35vh), #000 calc(var(--split) + 35vh)); }
 
 /* на узком окне меню чуть плотнее, чтобы тексту хватало места */
 @media (min-width: 600px) and (max-width: 899px) {

@@ -3,41 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Забронируйте стол, банкет или номер в «Жібек Жолы», Сарыкемер. Заявка отправляется в WhatsApp.">
+<meta name="theme-color" content="#060a12">
+<link rel="canonical" href="https://arq2102.github.io/jibekjoly/booking.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a1630'/%3E%3Ctext x='32' y='46' font-family='Cambria,Georgia,serif' font-size='42' font-weight='700' text-anchor='middle' fill='%23c2a363'%3E%D0%96%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Жібек Жолы">
+<meta property="og:title" content="Бронирование · Жібек Жолы">
+<meta property="og:description" content="Забронируйте стол, банкет или номер в «Жібек Жолы», Сарыкемер. Заявка отправляется в WhatsApp.">
+<meta property="og:url" content="https://arq2102.github.io/jibekjoly/booking.html">
+<meta property="og:image" content="https://arq2102.github.io/jibekjoly/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <title>Бронирование · Жібек Жолы</title>
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <main>
   <div class="page-head wrap">
-    <h1 data-i="nav_booking"></h1>
-    <p class="lead" data-i="book_lead"></p>
+    <h1 data-i="nav_booking">Бронирование</h1>
+    <p class="lead" data-i="book_lead">Заполните форму, и заявка откроется в WhatsApp. Бронь действует после нашего ответа. Оплаты на сайте нет.</p>
   </div>
   <section>
     <div class="wrap">
       <form id="booking">
         <fieldset>
-          <legend data-i="f_what"></legend>
-          <label class="choice"><input type="radio" name="type" value="table" checked><span data-i="t_table"></span></label>
-          <label class="choice"><input type="radio" name="type" value="banquet"><span data-i="t_banquet"></span></label>
-          <label class="choice"><input type="radio" name="type" value="room"><span data-i="t_room"></span></label>
+          <legend data-i="f_what">Что бронируем</legend>
+          <label class="choice"><input type="radio" name="type" value="table" checked><span data-i="t_table">Стол</span></label>
+          <label class="choice"><input type="radio" name="type" value="banquet"><span data-i="t_banquet">Банкет</span></label>
+          <label class="choice"><input type="radio" name="type" value="room"><span data-i="t_room">Номер</span></label>
         </fieldset>
-        <label class="field"><span data-i="f_name"></span><input name="name" autocomplete="name" required></label>
-        <label class="field"><span data-i="f_phone"></span><input name="phone" type="tel" autocomplete="tel" required></label>
-        <label class="field"><span id="dateLabel" data-i="f_date"></span><input name="date" type="date" required></label>
-        <label class="field" id="timeField"><span data-i="f_time"></span><input name="time" type="time"></label>
-        <label class="field" id="nightsField" hidden><span data-i="f_nights"></span><input name="nights" type="number" min="1" value="1"></label>
-        <label class="field"><span data-i="f_guests"></span><input name="guests" type="number" min="1" value="2" required></label>
-        <label class="field"><span data-i="f_note"></span><textarea name="note" rows="3"></textarea></label>
-        <button class="btn" type="submit" data-i="f_send"></button>
+        <label class="field"><span data-i="f_name">Ваше имя</span><input name="name" autocomplete="name" required></label>
+        <label class="field"><span data-i="f_phone">Телефон</span><input name="phone" type="tel" autocomplete="tel" required></label>
+        <label class="field"><span id="dateLabel" data-i="f_date">Дата</span><input name="date" type="date" required></label>
+        <label class="field" id="timeField"><span data-i="f_time">Время</span><input name="time" type="time"></label>
+        <label class="field" id="nightsField" hidden><span data-i="f_nights">Сколько ночей</span><input name="nights" type="number" min="1" value="1"></label>
+        <label class="field"><span data-i="f_guests">Сколько гостей</span><input name="guests" type="number" min="1" value="2" required></label>
+        <label class="field"><span data-i="f_note">Пожелания</span><textarea name="note" rows="3"></textarea></label>
+        <button class="btn" type="submit" data-i="f_send">Отправить заявку</button>
         <div id="result" hidden role="status">
-          <p data-i="ready"></p>
+          <p data-i="ready">Заявка готова. Отправьте её в открывшемся WhatsApp.</p>
           <pre id="preview"></pre>
-          <a class="btn" id="send" target="_blank" rel="noopener" data-i="open_wa"></a>
+          <a class="btn" id="send" target="_blank" rel="noopener" data-i="open_wa">Открыть WhatsApp</a>
         </div>
       </form>
     </div>
   </section>
 </main>
-<script src="site.js?v=6"></script>
+<script src="site.js?v=7"></script>
 </body>
 </html>
