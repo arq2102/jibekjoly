@@ -95,6 +95,11 @@ const T = {
   addr: ["Сарыкемер, Жамбылская область. Плюс-код 2GRM+2F.", "Сарыкемер, Жамбыл облысы. Плюс-код 2GRM+2F.", "Sarykemer, Zhambyl Region. Plus code 2GRM+2F.", "江布尔州萨雷克梅尔。Plus Code：2GRM+2F。"],
 
   alt_hall: ["Зал кафе", "Дәмхана залы", "Cafe dining hall", "餐厅大厅"],
+  alt_entrance: ["Вход в кафе с Дедом Морозом", "Аяз ата тұрған дәмхана кіреберісі", "Cafe entrance with Santa Claus", "摆着圣诞老人的餐厅入口"],
+  alt_tree: ["Зал кафе с новогодней ёлкой", "Жаңа жылдық шырша тұрған дәмхана залы", "Cafe hall with a New Year tree", "摆着新年树的餐厅大厅"],
+  alt_shop: ["Магазин и самса ночью", "Түнгі дүкен мен самсахана", "The shop and samsa bakery at night", "夜晚的商店和烤包子店"],
+  alt_shower: ["Здание с душем и туалетом", "Душ пен әжетхана ғимараты", "The shower and toilet building", "淋浴和卫生间楼"],
+  alt_night: ["Кафе и гостиница ночью", "Түнгі дәмхана мен қонақүй", "The cafe and hotel at night", "夜晚的餐厅与旅馆"],
   alt_bar: ["Бар с напитками", "Сусындар бары", "Drinks bar", "饮品吧台"],
   alt_facade: ["Кафе и гостиница «Жібек Жолы», вид снаружи", "«Жібек Жолы» дәмханасы мен қонақүйі, сырт көрінісі", "Jibek Joly cafe and hotel, outside view", "Жібек Жолы 餐厅与旅馆外观"],
   alt_fish: ["Жареная рыба", "Қуырылған балық", "Fried fish", "炸鱼"],
