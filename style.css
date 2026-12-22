@@ -154,17 +154,21 @@ img.photo { display: block; width: 100%; height: auto; padding: 0; object-fit: c
 /* two night photos sunk into the black: the first belongs to the upper half of the page,
    the second to the lower half. Both stay still; only the soft seam between them moves.
    site.js keeps --split at the middle of the page, measured from the top of the window. */
+/* zvezdy*.svg: extra stars drawn for the sky of each photo; same size and position as the photo,
+   above the dark layer, so they stay bright and never land on a building */
 /* --split is read only by body::after, so a scroll does not restyle the whole page */
 @property --split { syntax: "<length>"; inherits: false; initial-value: 2000px; }
 body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; }
 body::before {
   background:
+    url("img/zvezdy.svg") 38% 50% / cover no-repeat,
     linear-gradient(rgba(0, 0, 0, .58), rgba(0, 0, 0, .66)),
     url("img/fon.webp") 38% 50% / cover no-repeat,
     #000; }
 body::after {
   --split: inherit;
   background:
+    url("img/zvezdy2.svg") 54% 50% / cover no-repeat,
     linear-gradient(rgba(0, 0, 0, .58), rgba(0, 0, 0, .66)),
     url("img/fon2.webp") 54% 50% / cover no-repeat,
     #000;
@@ -174,7 +178,7 @@ body::after {
 /* shooting stars: over the photos, under everything else; the head is at the right end.
    site.js sets the tail length, thickness and glow colour of each one */
 .star { position: fixed; z-index: -1; top: calc(var(--thick) / -2); left: calc(var(--tail) * -1); width: var(--tail); height: var(--thick); opacity: 0; pointer-events: none; transform-origin: 100% 50%; border-radius: 2px; background: linear-gradient(90deg, rgba(var(--glow), 0), rgba(var(--glow), .6) 65%, #fff); }
-.star::after { content: ""; position: absolute; right: calc(var(--thick) * -1); top: calc(var(--thick) * -.75); width: calc(var(--thick) * 2.5); height: calc(var(--thick) * 2.5); border-radius: 50%; background: #fff; box-shadow: 0 0 calc(var(--thick) * 4) var(--thick) rgba(var(--glow), .9), 0 0 calc(var(--thick) * 10) calc(var(--thick) * 2.5) rgba(var(--glow), .45); }
+.star::after { content: ""; position: absolute; right: calc(var(--thick) * -1); top: calc(var(--thick) * -.5); width: calc(var(--thick) * 2); height: calc(var(--thick) * 2); border-radius: 50%; background: #fff; box-shadow: 0 0 calc(var(--thick) * 3) calc(var(--thick) * .5) rgba(var(--glow), .6); }
 
 /* на узком окне меню чуть плотнее, чтобы тексту хватало места */
 @media (min-width: 600px) and (max-width: 899px) {

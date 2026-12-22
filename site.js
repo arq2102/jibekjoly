@@ -339,10 +339,9 @@ function setUpStars() {
   ];
   // tail length, thickness, brightness, colour of the glow
   const looks = [
-    { tail: [190, 250], thick: 2.6, light: 1, glow: "150, 190, 255" },    // big and bright
-    { tail: [110, 160], thick: 1.8, light: .8, glow: "200, 220, 255" },   // ordinary
-    { tail: [50, 80], thick: 1.6, light: .9, glow: "255, 214, 150" },     // short, warm
-    { tail: [70, 120], thick: 1, light: .5, glow: "170, 200, 255" }       // thin and faint
+    { tail: [90, 130], thick: 1.3, light: .6, glow: "200, 220, 255" },    // ordinary
+    { tail: [40, 65], thick: 1.2, light: .55, glow: "255, 214, 150" },    // short, warm
+    { tail: [60, 100], thick: .9, light: .4, glow: "170, 200, 255" }      // thin and faint
   ];
   // a random item, never the same one twice in a row
   const picker = list => {
@@ -378,7 +377,6 @@ function setUpStars() {
   }
   function next() {
     fly();
-    if (Math.random() < .3) setTimeout(fly, between(400, 1200));  // sometimes a second one follows
     setTimeout(next, between(4000, 8000));
   }
   setTimeout(next, 1500);
