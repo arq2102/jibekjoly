@@ -322,3 +322,33 @@ addEventListener("scroll", placeSplit, { passive: true });
 addEventListener("resize", placeSplit);
 new ResizeObserver(placeSplit).observe(document.body);
 placeSplit();
+
+// a shooting star crosses the night sky of the background photo, behind the text and buttons
+function setUpStar() {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const star = document.createElement("div");
+  star.className = "star";
+  star.setAttribute("aria-hidden", "true");
+  document.body.append(star);
+  const between = (a, b) => a + Math.random() * (b - a);
+
+  function fly() {
+    if (!calm.matches && !document.hidden) {
+      // from the upper right down to the left, above the roofs in both photos
+      const w = innerWidth, h = innerHeight, sky = document.querySelector("header").offsetHeight;
+      const x1 = w * between(.72, .95), y1 = sky + h * between(.01, .03);
+      const x2 = w * between(.2, .32), y2 = sky + h * between(.12, .18);
+      const turn = Math.atan2(y2 - y1, x2 - x1);
+      const at = part => `translate(${x1 + (x2 - x1) * part}px, ${y1 + (y2 - y1) * part}px) rotate(${turn}rad)`;
+      star.animate([
+        { transform: at(0) + " scaleX(.2)", opacity: 0 },
+        { transform: at(.15) + " scaleX(1)", opacity: 1, offset: .15 },
+        { transform: at(.7) + " scaleX(1)", opacity: 1, offset: .7 },
+        { transform: at(1) + " scaleX(.5)", opacity: 0 }
+      ], { duration: between(1500, 2100), easing: "linear" });
+    }
+    setTimeout(fly, between(6000, 11000));
+  }
+  setTimeout(fly, 1500);
+}
+setUpStar();
