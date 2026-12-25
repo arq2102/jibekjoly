@@ -231,5 +231,6 @@ body::after {
 
   /* нижняя панель: три кнопки */
   .quick { gap: 8px; padding: 10px; }
-  .quick .btn { padding: 11px 4px; font-size: 15px; }
+  .quick .btn { display: flex; align-items: center; justify-content: center; padding: 9px 4px; font-size: 15px; }
+  body { padding-bottom: 92px; } /* длинная подпись может уйти во вторую строку и сделать панель выше */
 }
