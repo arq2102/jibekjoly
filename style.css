@@ -162,16 +162,16 @@ img.photo { display: block; width: 100%; height: auto; padding: 0; object-fit: c
 body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; }
 body::before {
   background:
-    url("img/zvezdy.svg") 38% 50% / cover no-repeat,
+    url("https://arq2102.github.io/jibekjoly/img/zvezdy.svg") 38% 50% / cover no-repeat,
     linear-gradient(rgba(0, 0, 0, .58), rgba(0, 0, 0, .66)),
-    url("img/fon.webp") 38% 50% / cover no-repeat,
+    url("https://arq2102.github.io/jibekjoly/img/fon.webp") 38% 50% / cover no-repeat,
     #000; }
 body::after {
   --split: inherit;
   background:
-    url("img/zvezdy2.svg") 54% 50% / cover no-repeat,
+    url("https://arq2102.github.io/jibekjoly/img/zvezdy2.svg") 54% 50% / cover no-repeat,
     linear-gradient(rgba(0, 0, 0, .58), rgba(0, 0, 0, .66)),
-    url("img/fon2.webp") 54% 50% / cover no-repeat,
+    url("https://arq2102.github.io/jibekjoly/img/fon2.webp") 54% 50% / cover no-repeat,
     #000;
   -webkit-mask-image: linear-gradient(transparent calc(var(--split) - 35vh), #000 calc(var(--split) + 35vh));
   mask-image: linear-gradient(transparent calc(var(--split) - 35vh), #000 calc(var(--split) + 35vh)); }
