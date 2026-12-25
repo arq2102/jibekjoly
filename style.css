@@ -186,3 +186,51 @@ body::after {
   .rail { left: 6px; width: 150px; }
   main, footer { margin-left: 162px; }
 }
+
+/* ===== телефон (уже 600px): шапка в одну строку, один фон без анимации, крупнее цели для пальца ===== */
+.rail-toggle .burger, .rail-toggle .burger::before, .rail-toggle .burger::after {
+  display: block; width: 18px; height: 2px; border-radius: 1px; background: currentColor;
+}
+.rail-toggle .burger { position: relative; margin: 0 auto; }
+.rail-toggle .burger::before, .rail-toggle .burger::after { content: ""; position: absolute; left: 0; }
+.rail-toggle .burger::before { top: -6px; }
+.rail-toggle .burger::after { top: 6px; }
+.quick .btn { line-height: 1.2; }
+
+@media (max-width: 599px) {
+  /* шапка: сплошной фон и одна строка — лого, языки, кнопка меню */
+  header { background: #000; }
+  header .wrap { width: calc(100% - 24px); }
+  .bar { gap: 6px; padding: 8px 0; } /* на совсем узком экране языки сами уйдут во вторую строку */
+  .logo { font-size: 19px; white-space: nowrap; flex-shrink: 0; }
+  .langs { margin-left: auto; gap: 2px; }
+  .langs button { min-height: 40px; min-width: 32px; padding: 4px 5px; }
+  .rail-toggle { flex-shrink: 0; width: 44px; min-height: 40px; padding: 0; }
+  .rail { top: 56px; }
+  .rail a { padding: 11px 14px; }
+
+  /* фон: только первое фото, без второго фото со швом */
+  body::after { display: none; }
+
+  /* читаемость текста поверх фото */
+  .hero { background: linear-gradient(rgba(0, 0, 0, .55), rgba(0, 0, 0, .3)); }
+  .hero .lead { color: #e2e1ea; text-shadow: 0 1px 3px #000; }
+  .facts { margin-inline: auto; }
+  .facts li { background: rgba(0, 0, 0, .72); border-radius: 0 6px 6px 0; padding: 10px 16px; }
+
+  /* название кафе крупнее подзаголовков, вводный текст чуть меньше */
+  h1 { font-size: 36px; }
+  .lead { font-size: 18px; }
+
+  /* фото на главной во всю ширину, без больших пустот */
+  .grid.shots { gap: 16px; }
+  .shots > .photo { width: 100%; }
+
+  /* ссылки в карточках удобно нажимать пальцем */
+  .card p > a:only-child { display: inline-flex; align-items: center; min-height: 44px; }
+
+  /* нижняя панель: три кнопки */
+  .quick { gap: 8px; padding: 10px; }
+  .quick .btn { display: flex; align-items: center; justify-content: center; padding: 9px 4px; font-size: 15px; }
+  body { padding-bottom: 92px; } /* длинная подпись может уйти во вторую строку и сделать панель выше */
+}
