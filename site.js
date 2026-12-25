@@ -20,6 +20,10 @@ const T = {
   open247: ["Открыто круглосуточно", "Тәулік бойы ашық", "Open 24/7", "24小时营业"],
   write: ["Написать в WhatsApp", "WhatsApp-қа жазу", "Message on WhatsApp", "WhatsApp 联系"],
   route: ["Проложить маршрут", "Маршрут құру", "Get directions", "导航到店"],
+  // короткие подписи для нижней панели: три кнопки должны поместиться на узком телефоне
+  q_call: ["Позвонить", "Қоңырау шалу", "Call", "打电话"],
+  q_wa: ["WhatsApp", "WhatsApp", "WhatsApp", "WhatsApp"],
+  q_route: ["Маршрут", "Маршрут", "Directions", "导航"],
   book: ["Забронировать", "Брондау", "Book now", "立即预订"],
   where: ["Кафе и гостиница в Сарыкемере", "Сарыкемердегі дәмхана және қонақүй", "Cafe and hotel in Sarykemer", "萨雷克梅尔的餐厅与旅馆"],
 
@@ -143,7 +147,7 @@ function buildFrame() {
   header.innerHTML = `<div class="wrap bar">
     <a class="logo" data-page="index.html">Жібек Жолы</a>
     <div class="langs">${LANGS.map((c, i) => `<button type="button" data-lang="${c}">${["RU", "ҚАЗ", "EN", "中文"][i]}</button>`).join("")}</div>
-    <button type="button" class="rail-toggle" aria-expanded="false" aria-controls="rail" data-i="sections"></button>
+    <button type="button" class="rail-toggle" aria-expanded="false" aria-controls="rail" data-label="sections"><span class="burger" aria-hidden="true"></span></button>
   </div>`;
 
   const rail = document.createElement("nav");
@@ -159,13 +163,14 @@ function buildFrame() {
   </div>`;
   const quick = document.createElement("div");
   quick.className = "quick";
-  quick.innerHTML = `<a class="btn" data-wa data-i="write"></a><a class="btn ghost" data-route data-i="route"></a>`;
+  quick.innerHTML = `<a class="btn" href="tel:+${PHONE}" data-i="q_call"></a><a class="btn" data-wa data-i="q_wa"></a><a class="btn ghost" data-route data-i="q_route"></a>`;
   document.body.append(footer, quick);
 }
 
 function applyLanguage() {
   document.documentElement.lang = lang === "kz" ? "kk" : lang;
   $$("[data-i]").forEach(el => el.textContent = t(el.dataset.i));
+  $$("[data-label]").forEach(el => el.setAttribute("aria-label", t(el.dataset.label)));
   $$("[data-alt]").forEach(el => el.alt = t(el.dataset.alt));
   $$("[data-page]").forEach(a => {
     const [file, query] = a.dataset.page.split("?");
@@ -287,6 +292,7 @@ function setUpRail() {
   addEventListener("scroll", () => {
     const delta = scrollY - last;
     last = scrollY;
+    if (narrow.matches) return; // на телефоне меню не стекает, лишняя работа при прокрутке не нужна
     if (!calm.matches) push = Math.max(-45, Math.min(55, push + delta * .3));
     wake();
   }, { passive: true });
@@ -301,6 +307,13 @@ function setUpRail() {
   const close = () => { rail.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); };
   document.addEventListener("click", event => { if (!rail.contains(event.target) && !toggle.contains(event.target)) close(); });
   document.addEventListener("keydown", event => { if (event.key === "Escape") close(); });
+
+  // На телефоне меню открывается сразу под шапкой, какой бы высоты она ни была.
+  const header = $("header");
+  const placeRail = () => { rail.style.top = narrow.matches ? header.offsetHeight + "px" : ""; };
+  new ResizeObserver(placeRail).observe(header);
+  narrow.addEventListener("change", placeRail);
+  placeRail();
 }
 
 function setLanguage(code) {
@@ -323,12 +336,16 @@ setUpRail();
 setUpBooking();
 
 // the seam between the two background photos sits at the middle of the page
+// На телефоне второго фото нет (см. style.css), поэтому шов не двигаем: прокрутка остаётся лёгкой.
+const wide = matchMedia("(min-width: 600px)");
 function placeSplit() {
+  if (!wide.matches) return;
   const half = document.documentElement.scrollHeight / 2;
   document.body.style.setProperty("--split", (half - window.scrollY) + "px");
 }
 addEventListener("scroll", placeSplit, { passive: true });
 addEventListener("resize", placeSplit);
+wide.addEventListener("change", placeSplit);
 new ResizeObserver(placeSplit).observe(document.body);
 placeSplit();
 
@@ -364,7 +381,7 @@ function setUpStars() {
   const nextPath = picker(paths), nextLook = picker(looks);
 
   function fly() {
-    if (calm.matches || document.hidden) return;
+    if (calm.matches || document.hidden || innerWidth < 600) return; // на телефоне звёзд нет
     const path = nextPath(), look = nextLook();
     const w = innerWidth, h = innerHeight, sky = document.querySelector("header").offsetHeight;
     const x1 = w * between(...path[0]), x2 = w * between(...path[1]);
