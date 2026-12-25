@@ -202,9 +202,9 @@ body::after {
   header { background: #000; }
   header .wrap { width: calc(100% - 24px); }
   .bar { gap: 6px; padding: 8px 0; } /* на совсем узком экране языки сами уйдут во вторую строку */
-  .logo { font-size: 20px; white-space: nowrap; flex-shrink: 0; }
+  .logo { font-size: 19px; white-space: nowrap; flex-shrink: 0; }
   .langs { margin-left: auto; gap: 2px; }
-  .langs button { min-height: 40px; min-width: 34px; padding: 4px 5px; }
+  .langs button { min-height: 40px; min-width: 32px; padding: 4px 5px; }
   .rail-toggle { flex-shrink: 0; width: 44px; min-height: 40px; padding: 0; }
   .rail { top: 56px; }
   .rail a { padding: 11px 14px; }
